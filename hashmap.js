@@ -1,28 +1,32 @@
 const client = require("./client");
-const res1 = await client.hSet(
-  'bike:1',
-  {
-    'model': 'Deimos',
-    'brand': 'Ergonom',
-    'type': 'Enduro bikes',
-    'price': 4972,
-  }
-)
-console.log(res1) // 4
 
-const res2 = await client.hGet('bike:1', 'model')
-console.log(res2)  // 'Deimos'
+async function init() {
+    const res1 = await client.hset("bike:1", {
+        model: "Deimos",
+        brand: "Ergonom",
+        type: "Enduro bikes",
+        price: 4972,
+    });
+    console.log("Fields added ->", res1);
 
-const res3 = await client.hGet('bike:1', 'price')
-console.log(res3)  // '4972'
+    const model = await client.hget("bike:1", "model");
+    const price = await client.hget("bike:1", "price");
+    const bike = await client.hgetall("bike:1");
+    console.log({ model, price, bike });
 
-const res4 = await client.hGetAll('bike:1')
-console.log(res4)  
-/*
-{
-  brand: 'Ergonom',
-  model: 'Deimos',
-  price: '4972',
-  type: 'Enduro bikes'
+    const exists = await client.hexists("bike:1", "brand");
+    const fields = await client.hkeys("bike:1");
+    const values = await client.hvals("bike:1");
+    const fieldCount = await client.hlen("bike:1");
+    console.log({ exists, fields, values, fieldCount });
+
+    // Update a field, increment a numeric field, or remove a field.
+    // await client.hset("bike:1", "type", "Mountain bikes");
+    // await client.hincrby("bike:1", "price", 100);
+    // await client.hdel("bike:1", "type");
 }
-*/
+
+init().catch((error) => {
+    console.error("Failed to run hash example:", error);
+    process.exitCode = 1;
+});
